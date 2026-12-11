@@ -283,10 +283,10 @@ index ba32d58c33c65b1384baa7616da64f7a4a1f0d1d..32e6b29464ded723f9b0c21195407d71
      }
  
 diff --git a/src/main/java/io/papermc/paper/PaperServerInternalAPIBridge.java b/src/main/java/io/papermc/paper/PaperServerInternalAPIBridge.java
-index ba7af8b8136e1451a2d173245e855586d33fa639..2cd2bb1658b164288b36b51ca0e23f57276cbbeb 100644
+index cb31a645b0d5052c90b85772cd37a9718daf4702..b952a40eb704b44c5bfcf576c0d278596800bbb6 100644
 --- a/src/main/java/io/papermc/paper/PaperServerInternalAPIBridge.java
 +++ b/src/main/java/io/papermc/paper/PaperServerInternalAPIBridge.java
-@@ -203,7 +203,7 @@ public class PaperServerInternalAPIBridge implements InternalAPIBridge {
+@@ -205,7 +205,7 @@ public class PaperServerInternalAPIBridge implements InternalAPIBridge {
  
      @Override
      public VersionFetcher getVersionFetcher() {
