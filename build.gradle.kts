@@ -1,5 +1,14 @@
+import java.util.concurrent.TimeUnit
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.gradle.api.tasks.testing.logging.TestLogEvent
+
+buildscript {
+    configurations.classpath {
+        // Canvas deletes old weaver snapshot builds once a new one is published; without this, a cached
+        // snapshot lookup (up to 24h) points at a jar that is gone and the build fails until the cache expires.
+        resolutionStrategy.cacheChangingModulesFor(0, TimeUnit.SECONDS)
+    }
+}
 
 plugins {
     java
