@@ -1,0 +1,55 @@
+--- a/net/minecraft/server/network/ClientDebugInfo.java
++++ b/net/minecraft/server/network/ClientDebugInfo.java
+@@ -8,7 +_,8 @@
+ import org.jspecify.annotations.Nullable;
+ 
+ public class ClientDebugInfo {
+-    private static final int MAX_ALLOWED_PROPERTIES = 262144;
++    private static final int MAX_ALLOWED_PROPERTIES = 16384; // SurfCanvas - limit client mod list
++    private long quota = 8388608L; // SurfCanvas - limit client mod list
+     private @Nullable String brand;
+     private @Nullable Map<ClientDebugInfo.PropertyKey, String> modProperties;
+ 
+@@ -33,11 +_,20 @@
+             }
+ 
+             entries.forEach((modId, propertyMap) -> propertyMap.properties().forEach((propertyId, propertyValue) -> {
+-                if (this.modProperties.size() >= 262144) {
++                if (this.modProperties.size() >= MAX_ALLOWED_PROPERTIES) { // SurfCanvas - limit client mod list
+                     throw new IllegalStateException("Max number of mod properties reached");
+                 }
+ 
+-                String previous = this.modProperties.put(new ClientDebugInfo.PropertyKey(modId, propertyId), propertyValue);
++                // SurfCanvas start - limit client mod list
++                final ClientDebugInfo.PropertyKey key = new ClientDebugInfo.PropertyKey(modId, propertyId);
++                final long newQuota = this.quota - estimatedCost(modId) - estimatedCost(propertyId) - propertyValue.length();
++                if (newQuota < 0L) {
++                    throw new IllegalStateException("Max property storage quota reached");
++                }
++
++                this.quota = newQuota;
++                String previous = this.modProperties.put(key, propertyValue);
++                // SurfCanvas end - limit client mod list
+                 if (previous != null) {
+                     throw new IllegalStateException("Duplicate mod property: " + modId + "/" + propertyId + ", old: " + previous + ", new: " + propertyValue);
+                 }
+@@ -55,6 +_,17 @@
+         return brand + "(" + modCount + " mods)";
+     }
+ 
+-    private record PropertyKey(Identifier mod, Identifier property) {
+-    }
++    // SurfCanvas start - limit client mod list
++    private static long estimatedCost(final Identifier id) {
++        return (long) id.getNamespace().length() + id.getPath().length();
++    }
++
++    private record PropertyKey(Identifier mod, Identifier property) implements Comparable<ClientDebugInfo.PropertyKey> {
++        @Override
++        public int compareTo(final ClientDebugInfo.PropertyKey other) {
++            final int result = this.mod.compareTo(other.mod);
++            return result != 0 ? result : this.property.compareTo(other.property);
++        }
++    }
++    // SurfCanvas end - limit client mod list
+ }

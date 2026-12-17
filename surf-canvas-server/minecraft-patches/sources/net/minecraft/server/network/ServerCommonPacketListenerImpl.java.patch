@@ -1,0 +1,30 @@
+--- a/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
++++ b/net/minecraft/server/network/ServerCommonPacketListenerImpl.java
+@@ -56,6 +_,7 @@
+     private final io.papermc.paper.util.KeepAlive keepAlive; // Paper - improve keepalives
+     public volatile boolean suspendFlushingOnServerThread = false;
+     private final ClientDebugInfo debugInfo;
++    private boolean invalidCustomPayload; // SurfCanvas - limit client mod list
+     // CraftBukkit start
+     public final org.bukkit.craftbukkit.CraftServer cserver;
+     // CraftBukkit end
+@@ -181,6 +_,11 @@
+         }
+ 
+         final net.minecraft.resources.Identifier identifier = packet.payload().type().id();
++        // SurfCanvas start - limit client mod list
++        if (this.invalidCustomPayload) {
++            return; // already disconnecting, do not handle or log what is still queued
++        }
++        // SurfCanvas end - limit client mod list
+         final byte[] data = discardedPayload.data();
+         try {
+             final boolean registerChannel = CUSTOM_REGISTER.equals(identifier);
+@@ -211,6 +_,7 @@
+ 
+             this.cserver.getMessenger().dispatchIncomingMessage(paperConnection(), identifier.toString(), data);
+         } catch (final Exception e) {
++            this.invalidCustomPayload = true; // SurfCanvas - limit client mod list
+             LOGGER.error("Couldn't handle custom payload on channel {}", identifier, e);
+             this.disconnect(Component.literal("Invalid custom payload payload!"), io.papermc.paper.connection.DisconnectionReason.INVALID_PAYLOAD); // Paper - kick event cause
+         }
