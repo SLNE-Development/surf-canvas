@@ -8,7 +8,7 @@
      // CraftBukkit start
      public final org.bukkit.craftbukkit.CraftServer cserver;
      // CraftBukkit end
-@@ -181,6 +_,11 @@
+@@ -186,6 +_,11 @@
          }
  
          final net.minecraft.resources.Identifier identifier = packet.payload().type().id();
@@ -20,7 +20,7 @@
          final byte[] data = discardedPayload.data();
          try {
              final boolean registerChannel = CUSTOM_REGISTER.equals(identifier);
-@@ -211,6 +_,7 @@
+@@ -216,6 +_,7 @@
  
              this.cserver.getMessenger().dispatchIncomingMessage(paperConnection(), identifier.toString(), data);
          } catch (final Exception e) {
