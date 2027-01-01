@@ -3,7 +3,7 @@
 @@ -290,6 +_,7 @@
  
          io.canvasmc.canvas.commands.CanvasCommands.INSTANCE.build(dispatcher, context); // Canvas - Rebrand - register commands
-         io.canvasmc.canvas.profiler.ProfilerCommand.register(dispatcher); // Canvas - amethyst profiler
+         io.canvasmc.canvas.profiler.CanvasProfiler.register(dispatcher); // Canvas - amethyst profiler
 +        dev.slne.surf.command.SurfCanvasRootCommandTree.INSTANCE.build(dispatcher, context); // SurfCanvas - register commands
          if (commandSelection.includeIntegrated) {
              PublishCommand.register(dispatcher);
